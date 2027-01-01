@@ -1,6 +1,6 @@
 {
   "name": "ella-live",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Ella Live",
   "scripts": {
     "build": "vite build"
