@@ -22,14 +22,14 @@ class MainActivity : Activity() {
     private fun insets() = w.evaluateJavascript("document.documentElement.style.setProperty('--st','${top}px');document.documentElement.style.setProperty('--sb','${bottom}px')", null)
     private fun js(code: String) = runOnUiThread { w.evaluateJavascript(code, null) }
     private fun say(t: String) = runOnUiThread { Toast.makeText(this, t, Toast.LENGTH_SHORT).show() }
-    private var pending = "[]"; @Volatile private var busy = false
+    @Volatile private var busy = false
     private fun state(t: String) = js("updateState(${JSONObject.quote(t)})")
-    override fun onRequestPermissionsResult(code: Int, p: Array<String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) Remind.set(this, pending) else { js("remindDenied()"); say("Upozornění jsou vypnutá v nastavení telefonu") } }
+    override fun onRequestPermissionsResult(code: Int, p: Array<String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) Remind.set(this, true) else { js("remindDenied()"); say("Upozornění jsou vypnutá v nastavení telefonu") } }
     inner class Bridge {
         /** Only the pages named in Feed.page can be read. */
         @JavascriptInterface fun load(id: Int, key: String) { thread { val t = Feed.page(key); js("extDone($id, ${t?.let { JSONObject.quote(it) } ?: "null"})") } }
         @JavascriptInterface fun remind(list: String) = runOnUiThread {
-            if (list != "[]" && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) { pending = list; requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1) } else Remind.set(this@MainActivity, list) }
+            if (list != "[]" && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1) else Remind.set(this@MainActivity, list != "[]") }
         /** Downloads a release of this app and hands it to the system installer, which checks that the signature is the same. */
         @JavascriptInterface fun update(url: String) { if (!url.startsWith("https://github.com/jakubvavradev/ella-live/releases/download/") || busy) return; busy = true; state("Stahuji…"); thread {
             val f = java.io.File(cacheDir, "update/ella-live.apk"); val ok = runCatching { f.parentFile!!.mkdirs(); Feed.download(url, f) }.isSuccess; busy = false

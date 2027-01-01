@@ -27,7 +27,7 @@ struct Main: View {
 final class Delegate: NSObject, NSApplicationDelegate {
     static var open: () -> Void = {}; static var atLogin = false
     var panel: NSWindow?
-    func applicationWillFinishLaunching(_ n: Notification) { let e = NSAppleEventManager.shared().currentAppleEvent; Self.atLogin = e?.eventID == kAEOpenApplication && e?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem }
+    func applicationWillFinishLaunching(_ n: Notification) { UNUserNotificationCenter.current().delegate = Bridge.shared; let e = NSAppleEventManager.shared().currentAppleEvent; Self.atLogin = e?.eventID == kAEOpenApplication && e?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem }
     func applicationDidFinishLaunching(_ n: Notification) { desktop(UserDefaults.standard.object(forKey: "desktop") as? Bool ?? true) }
     func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows v: Bool) -> Bool { Self.open(); return true }
@@ -58,8 +58,11 @@ final class Files: NSObject, WKURLSchemeHandler {
     func webView(_ w: WKWebView, stop t: WKURLSchemeTask) {}
 }
 /// window.Native for the web part, same calls as on Android (the wallpaper goes to every display).
-final class Bridge: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
+final class Bridge: NSObject, UNUserNotificationCenterDelegate, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     static let shared = Bridge()
+    /// A click opens the stream, or the app when the session is not broadcast.
+    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async { let s = r.notification.request.content.userInfo["url"] as? String ?? ""; await MainActor.run { if let u = URL(string: s), u.scheme == "https" { NSWorkspace.shared.open(u) } else { NSApp.activate(); Delegate.open() } } }
+    func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .list, .sound] }
     static let js = "window.Native=Object.fromEntries(['load','remind','wallpaper'].map(n=>[n,(...a)=>webkit.messageHandlers.native.postMessage([n,...a])]))"
     static func url(_ key: String) -> URL? {
         let f = "https://www.f1academy.com/Racing-Series"
@@ -86,8 +89,8 @@ final class Bridge: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
             Task { @MainActor in
                 let n = UNUserNotificationCenter.current(); n.removeAllPendingNotificationRequests(); if l.isEmpty { return }
                 guard (try? await n.requestAuthorization(options: [.alert, .sound])) == true else { _ = try? await w.evaluateJavaScript("remindDenied()"); return }
-                for x in l { guard let at = x["at"] as? Double else { continue }; let c = UNMutableNotificationContent(); c.title = x["title"] as? String ?? ""; c.body = x["body"] as? String ?? ""; c.sound = .default
-                    try? await n.add(UNNotificationRequest(identifier: "\(at)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: at / 1000)), repeats: false))) }
+                for x in l { guard let at = x["at"] as? Double else { continue }; let c = UNMutableNotificationContent(); c.title = x["title"] as? String ?? ""; c.body = x["body"] as? String ?? ""; c.sound = .default; c.userInfo = ["url": x["url"] as? String ?? ""]
+                    try? await n.add(UNNotificationRequest(identifier: "\(at)-\(c.title)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: at / 1000)), repeats: false))) }
             }
         case "wallpaper":
             guard a.count > 1, let k = a[1] as? String, ["s21", "sauto", "sdetail"].contains(k), let u = Bundle.main.resourceURL?.appendingPathComponent("dist/wall/\(k).jpg") else { return }

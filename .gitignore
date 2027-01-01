@@ -12,3 +12,4 @@ android/keystore*
 *.jks
 mac/EllaLive.xcodeproj/
 .DS_Store
+doma/

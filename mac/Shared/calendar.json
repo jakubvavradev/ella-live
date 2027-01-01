@@ -1,4 +1,5 @@
-{"updated":"2027-01-01","races":[
+{"updated":"2027-01-01","watch":{"F1A":{"text":"Živě na YouTube F1 ACADEMY","url":"https://www.youtube.com/@f1academy/live"},"FWS":{"text":"Přenosy bývají na YouTube Winter Series","url":"https://www.youtube.com/@winter-series/live"}},
+"races":[
 {"s":"FWS","name":"Estoril","circuit":"Estoril","country":"Portugalsko","cc":"PT","from":"2027-01-21","to":"2027-01-24","tentative":true},
 {"s":"FWS","name":"Portimão","circuit":"Algarve","country":"Portugalsko","cc":"PT","from":"2027-02-04","to":"2027-02-06","tentative":true},
 {"s":"FWS","name":"Jerez","circuit":"Circuito de Jerez","country":"Španělsko","cc":"ES","from":"2027-02-11","to":"2027-02-14","tentative":true},

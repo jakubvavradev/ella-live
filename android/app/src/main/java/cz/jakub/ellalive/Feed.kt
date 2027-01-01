@@ -1,13 +1,24 @@
 package cz.jakub.ellalive
 import android.content.Context; import okhttp3.*; import org.json.*; import java.net.URLEncoder; import java.text.Normalizer; import java.time.*; import java.util.concurrent.*
-class Race(o: JSONObject) { val id: String = o.optString("id"); val f1a = o.getString("s") == "F1A"; val name: String = o.getString("name"); val circuit: String = o.getString("circuit"); val from: LocalDate = LocalDate.parse(o.getString("from")); val to: LocalDate = LocalDate.parse(o.getString("to")); val tentative = o.optBoolean("tentative") }
+class Race(o: JSONObject) { val s: String = o.getString("s"); val sessions: JSONArray? = o.optJSONArray("sessions"); val id: String = o.optString("id"); val f1a = o.getString("s") == "F1A"; val name: String = o.getString("name"); val circuit: String = o.getString("circuit"); val from: LocalDate = LocalDate.parse(o.getString("from")); val to: LocalDate = LocalDate.parse(o.getString("to")); val tentative = o.optBoolean("tentative") }
 class Live(val pos: Int, val gap: String, val laps: String, val last: String, val ahead: String, val behind: String, val race: Boolean, val flag: String, val done: Boolean, val state: String)
 object Feed {
     private const val H = "https://f2f3-prod-livetiming.azurewebsites.net/streaming"
     private val http = OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build()
     private fun get(u: String) = http.newCall(Request.Builder().url(u).header("User-Agent", "Mozilla/5.0").build()).execute().use { it.body!!.string() }
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
-    fun races(c: Context): List<Race> = JSONObject(c.assets.open("www/calendar.json").bufferedReader().readText()).getJSONArray("races").let { a -> (0 until a.length()).map { Race(a.getJSONObject(it)) } }
+    /** The built-in calendar, or a newer one from the repository. */
+    fun calendar(c: Context): JSONObject { val a = JSONObject(c.assets.open("www/calendar.json").bufferedReader().readText()); val n = c.getSharedPreferences("feed", 0).getString("calendar", null)?.let { runCatching { JSONObject(it) }.getOrNull() }; return if (n != null && n.optString("updated") >= a.getString("updated") && n.optJSONArray("races") != null) n else a }
+    fun sessions(c: Context): JSONArray = JSONArray(c.getSharedPreferences("feed", 0).getString("sessions", "[]"))
+    /** Fetches both; whatever fails keeps its last value. */
+    fun update(c: Context) { val e = c.getSharedPreferences("feed", 0).edit()
+        runCatching { val t = get("https://raw.githubusercontent.com/jakubvavradev/ella-live/main/web/public/calendar.json"); JSONObject(t).getJSONArray("races").getJSONObject(0).getString("from"); e.putString("calendar", t) }
+        runCatching { val m = Regex("__NEXT_DATA__\"[^>]*>(.*?)</script>", RegexOption.DOT_MATCHES_ALL).find(page("calendar")!!)!!.groupValues[1]; val rs = JSONObject(m).getJSONObject("props").getJSONObject("pageProps").getJSONObject("pageData").getJSONArray("Races"); val out = JSONArray()
+            for (i in 0 until rs.length()) { val r = rs.getJSONObject(i); if (r.optString("RaceStartDate") < "2027") continue; val s = r.optJSONArray("Sessions") ?: continue
+                for (k in 0 until s.length()) s.getJSONObject(k).let { if (!it.isNull("SessionStartTime") && !it.optBoolean("Unconfirmed")) out.put(JSONObject().put("name", it.getString("SessionName")).put("start", it.getString("SessionStartTime"))) } }
+            if (out.length() > 0) e.putString("sessions", out.toString()) }
+        e.apply() }
+    fun races(c: Context): List<Race> = calendar(c).getJSONArray("races").let { a -> (0 until a.length()).map { Race(a.getJSONObject(it)) } }
     fun next(c: Context, d: LocalDate = LocalDate.now()) = races(c).firstOrNull { !it.to.isBefore(d) }
     /** Worth asking the server only around a race weekend (a day either side for time zones). */
     fun weekend(c: Context, d: LocalDate = LocalDate.now()) = races(c).any { it.f1a && !d.isBefore(it.from.minusDays(1)) && !d.isAfter(it.to.plusDays(1)) }
