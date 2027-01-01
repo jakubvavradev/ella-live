@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.gradle/
+local.properties
+android/app/src/main/assets/www/
+*.apk
+*.zip
+odlozeno/
+tools/vzorky/
+android/keystore*
+*.jks
+mac/EllaLive.xcodeproj/
+.DS_Store

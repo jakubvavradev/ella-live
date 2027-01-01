@@ -1,0 +1,2 @@
+import fs from 'fs';const R=process.env.HOME+'/Dokumenty/race-track-design/public/osm/';
+for(const id of 'jeddah shanghai montreal silverstone hungaroring austin lasvegas'.split(' ')){const f=R+id+'.json',d=JSON.parse(fs.readFileSync(f));console.log(id,fs.statSync(f).size>>10,'KB',JSON.stringify(d.buildings[0]).slice(0,260),'| wood',JSON.stringify(d.woods[0]).slice(0,120),'| water',JSON.stringify(d.waters[0]||0).slice(0,120),'| tree',JSON.stringify(d.trees[0]||0),'| coast',JSON.stringify(d.coast[0]||0).slice(0,80))}

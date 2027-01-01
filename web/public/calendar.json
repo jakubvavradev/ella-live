@@ -1,0 +1,13 @@
+{"updated":"2027-01-01","races":[
+{"s":"FWS","name":"Estoril","circuit":"Estoril","country":"Portugalsko","cc":"PT","from":"2027-01-21","to":"2027-01-24","tentative":true},
+{"s":"FWS","name":"Portimão","circuit":"Algarve","country":"Portugalsko","cc":"PT","from":"2027-02-04","to":"2027-02-06","tentative":true},
+{"s":"FWS","name":"Jerez","circuit":"Circuito de Jerez","country":"Španělsko","cc":"ES","from":"2027-02-11","to":"2027-02-14","tentative":true},
+{"s":"FWS","name":"Barcelona","circuit":"Barcelona-Catalunya","country":"Španělsko","cc":"ES","from":"2027-02-25","to":"2027-02-28","tentative":true},
+{"s":"FWS","name":"Valencie","circuit":"Ricardo Tormo","country":"Španělsko","cc":"ES","from":"2027-03-04","to":"2027-03-07","tentative":true},
+{"s":"F1A","round":1,"id":"jeddah","name":"Džidda","circuit":"Jeddah Corniche Circuit","country":"Saúdská Arábie","cc":"SA","from":"2027-03-19","to":"2027-03-21"},
+{"s":"F1A","round":2,"id":"shanghai","name":"Šanghaj","circuit":"Shanghai International Circuit","country":"Čína","cc":"CN","from":"2027-04-16","to":"2027-04-18"},
+{"s":"F1A","round":3,"id":"montreal","name":"Montreal","circuit":"Circuit Gilles-Villeneuve","country":"Kanada","cc":"CA","from":"2027-05-21","to":"2027-05-23"},
+{"s":"F1A","round":4,"id":"silverstone","name":"Silverstone","circuit":"Silverstone Circuit","country":"Velká Británie","cc":"GB","from":"2027-07-02","to":"2027-07-04"},
+{"s":"F1A","round":5,"id":"hungaroring","name":"Hungaroring","circuit":"Hungaroring","country":"Maďarsko","cc":"HU","from":"2027-07-30","to":"2027-08-01"},
+{"s":"F1A","round":6,"id":"austin","name":"Austin","circuit":"Circuit of The Americas","country":"USA","cc":"US","from":"2027-10-22","to":"2027-10-24"},
+{"s":"F1A","round":7,"id":"lasvegas","name":"Las Vegas","circuit":"Las Vegas Strip Circuit","country":"USA","cc":"US","from":"2027-11-18","to":"2027-11-20"}]}
