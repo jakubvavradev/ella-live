@@ -27,7 +27,7 @@ struct Main: View {
 final class Delegate: NSObject, NSApplicationDelegate {
     static var open: () -> Void = {}; static var atLogin = false
     var panel: NSWindow?
-    func applicationWillFinishLaunching(_ n: Notification) { UNUserNotificationCenter.current().delegate = Bridge.shared; let e = NSAppleEventManager.shared().currentAppleEvent; Self.atLogin = e?.eventID == kAEOpenApplication && e?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem }
+    func applicationWillFinishLaunching(_ n: Notification) { NSApp.applicationIconImage = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath) /* the Dock may remember an older icon */; UNUserNotificationCenter.current().delegate = Bridge.shared; let e = NSAppleEventManager.shared().currentAppleEvent; Self.atLogin = e?.eventID == kAEOpenApplication && e?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem }
     func applicationDidFinishLaunching(_ n: Notification) { desktop(UserDefaults.standard.object(forKey: "desktop") as? Bool ?? true) }
     func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows v: Bool) -> Bool { Self.open(); return true }
